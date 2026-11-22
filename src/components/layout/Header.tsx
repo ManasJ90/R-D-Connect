@@ -20,15 +20,21 @@ export const Header: React.FC = () => {
             </div>
 
             <div>
-              <div className="text-xs uppercase font-bold tracking-wider text-[#A81F24]">
-                K. S. Group of Institutions
+              <div className="flex items-center gap-2">
+                <span className="text-xs uppercase font-bold tracking-wider text-[#A81F24]">
+                  K. S. Group of Institutions
+                </span>
+                <span className="text-slate-300">•</span>
+                <span className="bg-[#A81F24] text-white px-2 py-0.5 rounded font-extrabold text-[10px] tracking-wider uppercase font-cinzel">
+                  R&D CONNECT
+                </span>
               </div>
               <h1 className="text-lg md:text-xl font-extrabold text-[#0B2A5B] tracking-tight group-hover:text-[#5A0A0F] transition-colors leading-tight">
                 K. S. School of Engineering and Management
               </h1>
               <div className="text-xs font-semibold text-[#8B1117] flex items-center gap-2 mt-0.5">
-                <span className="bg-[#5A0A0F]/10 px-2 py-0.5 rounded text-[11px] font-bold text-[#5A0A0F] uppercase tracking-wide">
-                  Research & Development Cell
+                <span className="bg-[#0B2A5B] text-[#F5B800] px-2 py-0.5 rounded text-[11px] font-extrabold uppercase tracking-wide font-cinzel">
+                  R&D CONNECT PORTAL
                 </span>
                 <span className="hidden sm:inline text-slate-400">•</span>
                 <span className="text-slate-600 text-[11px] hidden sm:inline">Advancing Innovation & Applied Science</span>

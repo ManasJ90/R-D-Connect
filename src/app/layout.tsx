@@ -8,8 +8,8 @@ import { FloatingSocials } from '@/components/layout/FloatingSocials';
 import { FloatingWhatsApp } from '@/components/layout/FloatingWhatsApp';
 
 export const metadata: Metadata = {
-  title: 'KSSEM R&D Portal | K. S. School of Engineering and Management',
-  description: 'Official Research & Development Portal of K. S. School of Engineering and Management (KSSEM), Bengaluru. VTU Affiliated, AICTE Approved, NAAC & NBA Accredited.',
+  title: 'R&D Connect | KSSEM Research & Development Portal',
+  description: 'R&D Connect — Official Research & Development Portal of K. S. School of Engineering and Management (KSSEM), Bengaluru. VTU Affiliated, AICTE Approved, NAAC & NBA Accredited.',
 };
 
 export default function RootLayout({

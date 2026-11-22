@@ -27,6 +27,9 @@ export const Footer: React.FC = () => {
                 <span className="font-cinzel text-xs font-bold text-amber-300">KSSEM</span>
               </div>
               <div>
+                <div className="text-[10px] uppercase font-bold text-[#F5B800] tracking-widest font-cinzel">
+                  R&D CONNECT
+                </div>
                 <h3 className="text-white font-bold text-sm uppercase tracking-wide leading-tight">
                   K. S. School of Engineering and Management
                 </h3>

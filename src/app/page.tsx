@@ -68,22 +68,22 @@ export default function HomePage() {
 
   const heroSlides = [
     {
-      badge: 'Empowering Breakthrough Innovation',
-      title: 'Pioneering Research & Applied Engineering at KSSEM',
+      badge: 'R&D CONNECT • Institutional Research Hub',
+      title: 'R&D Connect: Pioneering Research & Innovation at KSSEM',
       subtitle: 'Catalyzing interdisciplinary discovery across 6 academic departments, state-of-the-art research laboratories, and VTU-recognized Ph.D. centers.',
       ctaPrimary: { label: 'Explore Department Portals', href: '/departments' },
       ctaSecondary: { label: 'Specialized Labs & Equipment', href: '/facilities' },
     },
     {
-      badge: 'Sponsored Research & Grants',
-      title: 'Driving High-Impact Funded Research Programs',
+      badge: 'R&D CONNECT • Sponsored Research & Grants',
+      title: 'R&D Connect: Driving High-Impact Funded Research Programs',
       subtitle: 'Partnering with VGST, AICTE, and national funding bodies with comprehensive seed support for emerging faculty investigators.',
       ctaPrimary: { label: 'View Funded Projects', href: '/projects' },
       ctaSecondary: { label: 'Research Cell Direct Desk', href: '/rd/contact' },
     },
     {
-      badge: 'Patents & Intellectual Property',
-      title: 'Protecting and Commercializing Student & Faculty Inventions',
+      badge: 'R&D CONNECT • Patents & Intellectual Property',
+      title: 'R&D Connect: Protecting and Commercializing Inventions',
       subtitle: 'Dedicated IPR and Patent facilitation cell from initial prior-art novelty search to complete patent grant and technology licensing.',
       ctaPrimary: { label: 'Patents & IPR Directory', href: '/patents' },
       ctaSecondary: { label: 'Industry MoUs', href: '/mous' },
@@ -113,9 +113,14 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             {/* Left Main Hero Text */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-amber-300/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
-                <Award className="w-3.5 h-3.5 text-[#F5B800]" />
-                <span>{heroSlides[activeSlide].badge}</span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="bg-[#F5B800] text-[#071B3B] font-cinzel font-extrabold px-3 py-1 rounded-full text-xs uppercase tracking-wider shadow-md">
+                  R&D CONNECT
+                </span>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-amber-300/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+                  <Award className="w-3.5 h-3.5 text-[#F5B800]" />
+                  <span>{heroSlides[activeSlide].badge}</span>
+                </div>
               </div>
 
               <h1 className="text-3xl md:text-5xl font-extrabold font-heading text-white tracking-tight leading-tight">

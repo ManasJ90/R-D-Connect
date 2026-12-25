@@ -9,3 +9,5 @@ out
 .next-preview
 preview-output.log
 preview-error.log
+.env*
+!.env.example

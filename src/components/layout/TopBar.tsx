@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Phone, Mail, MapPin } from 'lucide-react';
+import { MapPin, Phone, Mail } from 'lucide-react';
+import { INSTITUTION_CONTACT } from '@/lib/institution-contact';
 
 export const TopBar: React.FC = () => {
   return (
@@ -15,15 +16,13 @@ export const TopBar: React.FC = () => {
             <MapPin className="w-3.5 h-3.5 text-[#F5B800]" />
             Off Kanakapura Road, Bengaluru
           </span>
-          <span className="hidden sm:inline text-red-300">|</span>
-          <a href="tel:+918028425012" className="flex items-center gap-1 hover:text-white transition-colors">
-            <Phone className="w-3.5 h-3.5 text-[#F5B800]" />
-            +91 80 2842 5012
-          </a>
-          <span className="hidden sm:inline text-red-300">|</span>
-          <a href="mailto:rd@kssem.edu.in" className="flex items-center gap-1 hover:text-white transition-colors">
-            <Mail className="w-3.5 h-3.5 text-[#F5B800]" />
-            rd@kssem.edu.in
+          {INSTITUTION_CONTACT.mobiles.map(mobile => (
+            <a key={mobile.href} href={mobile.href} className="flex items-center gap-1 hover:text-amber-200">
+              <Phone className="w-3.5 h-3.5 text-[#F5B800]" /> {mobile.display}
+            </a>
+          ))}
+          <a href={`mailto:${INSTITUTION_CONTACT.email}`} className="flex items-center gap-1 hover:text-amber-200">
+            <Mail className="w-3.5 h-3.5 text-[#F5B800]" /> {INSTITUTION_CONTACT.email}
           </a>
         </div>
       </div>

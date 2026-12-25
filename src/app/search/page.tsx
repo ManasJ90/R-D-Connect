@@ -13,14 +13,18 @@ import {
   Building2
 } from 'lucide-react';
 import { matchesFaculty } from '@/lib/faculty-search';
+import { departmentSoftware, labSoftware, matchesSoftware } from '@/lib/lab-software';
+import { equipmentInDepartment } from '@/lib/initial-equipment';
+import { STUDENT_PROJECTS } from '@/lib/student-projects';
 import { StorageService } from '@/lib/storage';
 import { FacultySearchInput } from '@/components/FacultySearchInput';
-import { Faculty, Equipment, Project, Publication, Patent, Department } from '@/types/database';
+import { Faculty, Equipment, Lab, Project, Publication, Patent, Department } from '@/types/database';
 
 export default function UniversalSearchPage() {
   const [query, setQuery] = useState('');
   const [faculty, setFaculty] = useState<Faculty[]>([]);
   const [equipment, setEquipment] = useState<Equipment[]>([]);
+  const [labs, setLabs] = useState<Lab[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [publications, setPublications] = useState<Publication[]>([]);
   const [patents, setPatents] = useState<Patent[]>([]);
@@ -29,6 +33,7 @@ export default function UniversalSearchPage() {
   useEffect(() => {
     setFaculty(StorageService.getFaculty());
     setEquipment(StorageService.getEquipment());
+    setLabs(StorageService.getLabs());
     setProjects(StorageService.getProjects());
     setPublications(StorageService.getPublications());
     setPatents(StorageService.getPatents());
@@ -38,12 +43,22 @@ export default function UniversalSearchPage() {
   const q = query.toLowerCase().trim();
 
   const matchingFaculty = q ? faculty.filter(f => matchesFaculty(f, q)) : [];
+  const matchingStudentProjects = q ? STUDENT_PROJECTS.filter(p => p.title.toLowerCase().includes(q)) : [];
+  const matchingLabs = q ? labs.filter(lab =>
+    [lab.name, lab.description, lab.location, lab.room_number || '', lab.floor || '',
+      departments.find(d => d.id === lab.department_id)?.name || '']
+      .some(value => value.toLowerCase().includes(q)) || matchesSoftware(labSoftware(lab), q)
+  ) : [];
 
   const matchingEquipment = q ? equipment.filter(e => 
     e.name.toLowerCase().includes(q) ||
     e.model_make.toLowerCase().includes(q) ||
-    e.specifications.toLowerCase().includes(q)
+    e.specifications.toLowerCase().includes(q) ||
+    e.location.toLowerCase().includes(q) ||
+    departments.some(d => equipmentInDepartment(e, d.id) && (d.name + ' ' + d.code).toLowerCase().includes(q))
   ) : [];
+
+  const matchingSoftwareDepartments = q ? departments.filter(d => matchesSoftware(departmentSoftware(d.id), q)) : [];
 
   const matchingProjects = q ? projects.filter(p => 
     p.title.toLowerCase().includes(q) ||
@@ -61,7 +76,7 @@ export default function UniversalSearchPage() {
     pt.application_number.toLowerCase().includes(q)
   ) : [];
 
-  const totalResults = matchingFaculty.length + matchingEquipment.length + matchingProjects.length + matchingPubs.length + matchingPatents.length;
+  const totalResults = matchingFaculty.length + matchingLabs.length + matchingEquipment.length + matchingSoftwareDepartments.length + matchingProjects.length + matchingStudentProjects.length + matchingPubs.length + matchingPatents.length;
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] py-10">
@@ -131,6 +146,37 @@ export default function UniversalSearchPage() {
                 </div>
               )}
 
+              {matchingLabs.length > 0 && (
+                <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <h2 className="text-sm font-bold text-[#0B2A5B]">Laboratories ({matchingLabs.length})</h2>
+                  {matchingLabs.map(lab => (
+                    <Link key={lab.id} href={`/facilities/labs/${lab.id}`}
+                      className="flex items-center gap-3 rounded-lg p-2 hover:bg-slate-50">
+                      {lab.photo_url && <img src={lab.photo_url} alt="" className="h-12 w-16 rounded object-cover" />}
+                      <span>
+                        <span className="block text-sm font-semibold text-[#0B2A5B]">{lab.name}</span>
+                        <span className="text-xs text-slate-500">
+                          {departments.find(d => d.id === lab.department_id)?.name}
+                          {lab.room_number ? ` · Room ${lab.room_number}` : ''}
+                        </span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              {matchingSoftwareDepartments.length > 0 && (
+                <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <h2 className="text-sm font-bold text-[#0B2A5B]">Lab software</h2>
+                  {matchingSoftwareDepartments.map(d => (
+                    <Link key={d.id} href={`/facilities?department=${d.id}#software-${d.id}`}
+                      className="block rounded-lg p-2 text-sm font-semibold text-[#A81F24] hover:bg-slate-50">
+                      {d.name} · {departmentSoftware(d.id).filter(name => matchesSoftware([name], q)).join(', ')} →
+                    </Link>
+                  ))}
+                </div>
+              )}
+
               {/* Equipment Matches */}
               {matchingEquipment.length > 0 && (
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-3">
@@ -151,6 +197,18 @@ export default function UniversalSearchPage() {
                       </div>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {matchingStudentProjects.length > 0 && (
+                <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <h2 className="text-sm font-bold text-[#0B2A5B]">Student Projects ({matchingStudentProjects.length})</h2>
+                  {matchingStudentProjects.map(project => (
+                    <Link key={project.id} href="/publications#student-projects" className="block rounded-lg p-2 hover:bg-slate-50">
+                      <span className="block text-sm font-semibold text-[#0B2A5B]">{project.title}{project.title_cropped ? ' …' : ''}</span>
+                      <span className="text-xs text-slate-500">{departments.find(d => d.id === project.department_id)?.name}</span>
+                    </Link>
+                  ))}
                 </div>
               )}
 

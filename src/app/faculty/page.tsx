@@ -35,10 +35,14 @@ export default function FacultyDirectoryPage() {
     setDepartments(StorageService.getDepartments());
   }, []);
 
+  const featuredIds = ['faculty-swarna-s', 'faculty-radha-h-r', 'faculty-anitha-r'];
   const filteredFaculty = faculty.filter((f) => {
     const matchesDept = selectedDept === 'ALL' || f.department_id === selectedDept;
     const matchesSearch = matchesFaculty(f, searchQuery);
     return matchesDept && matchesSearch;
+  }).sort((a, b) => {
+    const rank = (id: string) => featuredIds.includes(id) ? featuredIds.indexOf(id) : featuredIds.length;
+    return rank(a.id) - rank(b.id);
   });
 
   const getDeptCode = (deptId: string) => {
@@ -162,13 +166,12 @@ export default function FacultyDirectoryPage() {
 
                   {/* Specialization & Thrust Interests */}
                   <div className="pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-700">
-                    <div>
-                      <strong className="text-slate-900">Specialization:</strong> {fac.specialization || 'Not specified'}
-                    </div>
+                    <strong className="text-slate-900">Specialization</strong>
+                    {!fac.research_interests?.length && <div>{fac.specialization || 'Not specified'}</div>}
 
                     {fac.research_interests && fac.research_interests.length > 0 && (
                       <div className="flex flex-wrap gap-1 pt-1">
-                        {fac.research_interests.slice(0, 3).map((ri, idx) => (
+                        {fac.research_interests.map((ri, idx) => (
                           <span key={idx} className="bg-slate-100 text-slate-700 text-[10px] px-2 py-0.5 rounded font-medium">
                             {ri}
                           </span>

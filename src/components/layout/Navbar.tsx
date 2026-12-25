@@ -11,11 +11,9 @@ import {
   FlaskConical, 
   Users, 
   FileText, 
-  Award, 
   Building2, 
   Home, 
   BookMarked, 
-  Handshake,
   Info,
   PhoneCall
 } from 'lucide-react';
@@ -35,6 +33,8 @@ const NAV_ITEMS = [
       { label: 'Mechanical Engineering (ME)', href: '/departments/mechanical' },
       { label: 'Electronics & Comm (ECE)', href: '/departments/ece' },
       { label: 'Applied Science (AS)', href: '/departments/applied-science' },
+      { label: 'Chemistry', href: '/departments/chemistry' },
+      { label: 'Physics', href: '/departments/physics' },
       { label: 'All Department Sub-Portals →', href: '/departments' },
     ]
   },
@@ -42,8 +42,6 @@ const NAV_ITEMS = [
   { label: 'Facilities & Labs', href: '/facilities', icon: FlaskConical },
   { label: 'Funded Projects', href: '/projects', icon: BookMarked },
   { label: 'Publications', href: '/publications', icon: FileText },
-  { label: 'Patents & IPR', href: '/patents', icon: Award },
-  { label: 'MoUs', href: '/mous', icon: Handshake },
   { label: 'R&D Desk', href: '/rd/contact', icon: PhoneCall },
 ];
 

@@ -9,7 +9,7 @@ import { FloatingWhatsApp } from '@/components/layout/FloatingWhatsApp';
 
 export const metadata: Metadata = {
   title: 'R&D Connect | KSSEM Research & Development Portal',
-  description: 'R&D Connect — Official Research & Development Portal of K. S. School of Engineering and Management (KSSEM), Bengaluru. VTU Affiliated, AICTE Approved, NAAC & NBA Accredited.',
+  description: 'R&D Connect is a sample research and development website for K. S. School of Engineering and Management (KSSEM), Bengaluru.',
 };
 
 export default function RootLayout({

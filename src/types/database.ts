@@ -43,6 +43,10 @@ export interface Lab {
   department_id: string;
   name: string;
   location: string;
+  room_number?: string;
+  floor?: string;
+  block?: string;
+  software?: string[];
   incharge_faculty_id?: string;
   description: string;
   photo_url?: string;
@@ -54,11 +58,12 @@ export interface Equipment {
   model_make: string;
   specifications: string;
   department_id: string;
+  department_ids?: string[];
   lab_id?: string;
   location: string;
   purchase_year?: number;
   cost?: string;
-  status: 'available' | 'under_maintenance';
+  status: 'available' | 'under_maintenance' | 'not_specified';
   usage_instructions?: string;
   booking_contact: string;
   photo_url?: string;
@@ -96,9 +101,10 @@ export interface Publication {
   title: string;
   journal_name: string;
   issn_isbn?: string;
-  year: number;
+  year?: number;
   doi?: string;
-  indexing: 'Scopus' | 'WoS' | 'UGC Care' | 'Peer Reviewed' | 'IEEE';
+  indexing: 'Scopus' | 'WoS' | 'UGC Care' | 'Peer Reviewed' | 'IEEE' | 'Not specified';
+  document_type?: 'research_document';
   pdf_url?: string;
 }
 

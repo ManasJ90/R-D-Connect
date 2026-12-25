@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { INSTITUTION_CONTACT } from '@/lib/institution-contact';
 import { 
   MapPin, 
   Phone, 
@@ -139,14 +140,19 @@ export const Footer: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#F5B800] flex-shrink-0" />
-                <span>+91 80 2842 5012 / 5013 / 5122</span>
+                <div className="flex flex-col">
+                  {INSTITUTION_CONTACT.mobiles.map(mobile => <a key={mobile.href} href={mobile.href} className="hover:text-amber-300">{mobile.display}</a>)}
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#F5B800] flex-shrink-0" />
-                <a href="mailto:rd@kssem.edu.in" className="hover:text-amber-300">
-                  rd@kssem.edu.in
+                <a href={`mailto:${INSTITUTION_CONTACT.email}`} className="hover:text-amber-300">
+                  {INSTITUTION_CONTACT.email}
                 </a>
               </div>
+              <a href={INSTITUTION_CONTACT.websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-amber-300">
+                {INSTITUTION_CONTACT.website} <ExternalLink className="w-3 h-3" />
+              </a>
               <div className="pt-2">
                 <Link 
                   href="/rd/contact"
@@ -162,7 +168,8 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar with discreet Faculty / Staff Login */}
         <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <div>
-            © {new Date().getFullYear()} K. S. School of Engineering and Management (KSSEM). All Rights Reserved.
+            <p>© {new Date().getFullYear()} R&D Connect sample website.</p>
+            <p className="mt-1 text-amber-200">This is a sample website and is not the official KSSEM website.</p>
           </div>
 
           <div className="flex items-center gap-6">

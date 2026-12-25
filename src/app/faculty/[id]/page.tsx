@@ -39,7 +39,7 @@ export default function FacultyProfilePage() {
       const dep = StorageService.getDepartments().find(d => d.id === fac.department_id);
       if (dep) setDepartment(dep);
 
-      setPublications(StorageService.getPublications().filter(p => p.faculty_id === fac.id || (!!fac.department_id && p.department_id === fac.department_id)));
+      setPublications(StorageService.getPublications().filter(p => p.faculty_id === fac.id || (!p.faculty_id && !!fac.department_id && p.department_id === fac.department_id)));
       setProjects(StorageService.getProjects().filter(pr => pr.principal_investigator_id === fac.id || pr.principal_investigator_name.toLowerCase().includes(fac.name.toLowerCase())));
       setPatents(StorageService.getPatents().filter(pt => pt.faculty_id === fac.id || pt.inventors.some(inv => inv.toLowerCase().includes(fac.name.toLowerCase()))));
     }
@@ -203,14 +203,14 @@ export default function FacultyProfilePage() {
           </h2>
 
           <div className="text-xs text-slate-700 space-y-3">
-            <div>
+            {!faculty.research_interests?.length && <div>
               <strong className="text-slate-900 block mb-1">Primary Specialization:</strong>
               <p className="bg-slate-50 p-3 rounded-lg border border-slate-200">{faculty.specialization || 'Not specified'}</p>
-            </div>
+            </div>}
 
             {faculty.research_interests && faculty.research_interests.length > 0 && (
               <div>
-                <strong className="text-slate-900 block mb-1.5">Key Thrust Research Domains:</strong>
+                <strong className="text-slate-900 block mb-1.5">Research Specialties</strong>
                 <div className="flex flex-wrap gap-1.5">
                   {faculty.research_interests.map((ri, i) => (
                     <span key={i} className="bg-slate-100 text-slate-800 px-3 py-1 rounded text-xs font-medium">
@@ -234,7 +234,7 @@ export default function FacultyProfilePage() {
         <div className="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-sm space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2">
             <h2 className="text-lg font-bold font-heading text-[#0B2A5B]">
-              Indexed Journal Publications ({publications.length})
+              Publications & Research Documents ({publications.length})
             </h2>
             <span className="text-[11px] text-slate-400 font-mono">Scopus / WoS / UGC Care</span>
           </div>
@@ -249,7 +249,7 @@ export default function FacultyProfilePage() {
                 <div key={pub.id} className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
                   <div className="flex items-center justify-between text-[10px]">
                     <span className="font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-                      {pub.indexing}
+                      {pub.document_type === 'research_document' ? 'Research document' : pub.indexing}
                     </span>
                     <span className="text-slate-400 font-mono">{pub.year}</span>
                   </div>
@@ -257,6 +257,7 @@ export default function FacultyProfilePage() {
                   <div className="text-[11px] text-slate-600">
                     <em>{pub.journal_name}</em> {pub.doi && `• DOI: ${pub.doi}`}
                   </div>
+                  {pub.pdf_url && <a href={pub.pdf_url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-[#A81F24] hover:underline">View PDF</a>}
                 </div>
               ))}
             </div>

@@ -18,6 +18,10 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { StorageService } from '@/lib/storage';
+import { LabCard } from '@/components/LabCard';
+import { equipmentInDepartment } from '@/lib/initial-equipment';
+import { departmentSoftware, labSoftware, matchesSoftware } from '@/lib/lab-software';
+import { SoftwareList } from '@/components/SoftwareList';
 import { FacultySearchInput } from '@/components/FacultySearchInput';
 import { Equipment, Department, Lab } from '@/types/database';
 import { triggerPrint } from '@/lib/utils';
@@ -34,18 +38,35 @@ export default function FacilitiesDirectoryPage() {
     setEquipmentList(StorageService.getEquipment());
     setDepartments(StorageService.getDepartments());
     setLabs(StorageService.getLabs());
+    setSelectedDept(new URLSearchParams(window.location.search).get('department') || 'ALL');
   }, []);
 
   const filteredEquipment = equipmentList.filter((item) => {
-    const matchesDept = selectedDept === 'ALL' || item.department_id === selectedDept;
-    const q = searchQuery.toLowerCase();
+    const matchesDept = selectedDept === 'ALL' || equipmentInDepartment(item, selectedDept);
+    const q = searchQuery.trim().toLowerCase();
     const matchesSearch = 
       item.name.toLowerCase().includes(q) ||
       item.model_make.toLowerCase().includes(q) ||
       item.specifications.toLowerCase().includes(q) ||
-      item.location.toLowerCase().includes(q);
+      item.location.toLowerCase().includes(q) ||
+      departments.some(d => equipmentInDepartment(item, d.id) && (d.name + ' ' + d.code).toLowerCase().includes(q));
     return matchesDept && matchesSearch;
   });
+
+  const filteredLabs = labs.filter(lab => {
+    const q = searchQuery.trim().toLowerCase();
+    const dept = departments.find(d => d.id === lab.department_id);
+    return (selectedDept === 'ALL' || lab.department_id === selectedDept) &&
+      ([lab.name, lab.description, lab.location, lab.room_number || '', lab.floor || '', dept?.name || '', dept?.code || '']
+        .some(value => value.toLowerCase().includes(q)) || matchesSoftware(labSoftware(lab), q));
+  });
+
+  const visibleDepartments = departments.filter(dept =>
+    (selectedDept === 'ALL' || selectedDept === dept.id) &&
+    (!searchQuery.trim() || selectedDept === dept.id || filteredLabs.some(l => l.department_id === dept.id) ||
+      filteredEquipment.some(eq => equipmentInDepartment(eq, dept.id)) ||
+      matchesSoftware(departmentSoftware(dept.id), searchQuery))
+  );
 
   const getDeptCode = (deptId: string) => {
     const d = departments.find(dep => dep.id === deptId);
@@ -65,7 +86,7 @@ export default function FacilitiesDirectoryPage() {
               Laboratories & Specialized Equipment
             </h1>
             <p className="text-sm text-slate-600 mt-2 max-w-2xl">
-              Central catalog of testing rigs, high performance computing clusters, spectrometers, and characterization apparatus available for institutional and industrial testing.
+              Browse laboratories and specialized equipment by department, with room locations where available.
             </p>
           </div>
 
@@ -110,7 +131,7 @@ export default function FacilitiesDirectoryPage() {
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <FacultySearchInput
               type="text"
-              placeholder="Search by equipment name, make, specifications, or lab room..."
+              placeholder="Search laboratories, equipment, departments, or room numbers..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0B2A5B]"
@@ -134,42 +155,76 @@ export default function FacilitiesDirectoryPage() {
           </div>
         </div>
 
-        {/* Equipment Content or Graceful Empty State */}
-        {filteredEquipment.length === 0 ? (
-          /* Graceful Empty State per Image 1 & 2 requirements */
-          <div className="text-center py-20 px-4 bg-white rounded-xl border border-dashed border-slate-300 space-y-4">
-            <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
-              <FlaskConical className="w-8 h-8" />
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-lg font-bold text-slate-800">No equipment registered yet</h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
-                {equipmentList.length === 0
-                  ? "The portal is initialized with zero sample equipment as requested. Department lab in-charges can log instruments into this central register."
-                  : "No equipment matching the current search criteria or department filter."}
-              </p>
-            </div>
-            <div className="pt-2">
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 bg-[#0B2A5B] hover:bg-[#5A0A0F] text-white px-4 py-2 rounded-md text-xs font-semibold shadow transition-colors"
-              >
-                <span>Lab Technician / Admin Login</span>
-              </Link>
-            </div>
+        <div className="flex flex-wrap gap-2 no-print" aria-label="Filter by department">
+          <button onClick={() => setSelectedDept('ALL')} className={(selectedDept === 'ALL') ? 'rounded-full bg-[#0B2A5B] px-3 py-1.5 text-xs font-semibold text-white' : 'rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#0B2A5B]'}>All departments</button>
+          {departments.map(dept => (
+            <button key={dept.id} onClick={() => setSelectedDept(dept.id)} className={(selectedDept === dept.id) ? 'rounded-full bg-[#0B2A5B] px-3 py-1.5 text-xs font-semibold text-white' : 'rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#0B2A5B]'}>
+              {dept.code}
+            </button>
+          ))}
+        </div>
+
+        {visibleDepartments.length === 0 && (
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-600">
+            No laboratories or equipment match this view.
           </div>
-        ) : viewMode === 'grid' ? (
+        )}
+
+        {visibleDepartments.map(dept => {
+          const deptLabs = filteredLabs.filter(lab => lab.department_id === dept.id);
+          const deptEquipment = filteredEquipment.filter(eq => equipmentInDepartment(eq, dept.id));
+          const software = departmentSoftware(dept.id);
+          if (selectedDept === 'ALL' && !deptLabs.length && !deptEquipment.length && !software.length) {
+            return (
+              <details key={dept.id} className="rounded-xl border border-slate-200 bg-white px-5 py-4">
+                <summary className="cursor-pointer font-semibold text-[#0B2A5B]">
+                  {dept.name} <span className="ml-2 text-xs font-normal text-slate-500">No facilities listed</span>
+                </summary>
+                <div className="mt-3 text-sm text-slate-600">
+                  No laboratories or equipment are currently listed.
+                  <Link href={`/departments/${dept.slug}`} className="ml-2 font-semibold text-[#A81F24] hover:underline">Department portal →</Link>
+                </div>
+              </details>
+            );
+          }
+          return (
+            <section key={dept.id} className="space-y-5 rounded-2xl border border-slate-200 bg-slate-100/60 p-4 md:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#A81F24]">{dept.code}</div>
+                  <h2 className="text-2xl font-bold font-heading text-[#0B2A5B]">{dept.name}</h2>
+                </div>
+                <Link href={`/departments/${dept.slug}`} className="text-sm font-semibold text-[#A81F24] hover:underline">Department portal →</Link>
+              </div>
+              {software.length > 0 && (
+                <div id={`software-${dept.id}`} className="rounded-xl border border-slate-200 bg-white p-4">
+                  <SoftwareList software={software} />
+                </div>
+              )}
+              {deptLabs.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="text-lg font-bold text-[#0B2A5B]">Laboratories</h3>
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    {deptLabs.map(lab => <LabCard key={lab.id} lab={lab} />)}
+                  </div>
+                </div>
+              )}
+              {deptEquipment.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="text-lg font-bold text-[#0B2A5B]">Specialized equipment</h3>
+                  {viewMode === 'grid' ? (
           /* Grid View */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredEquipment.map((eq) => (
+            {deptEquipment.map((eq) => (
               <div
                 key={eq.id}
                 className="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between"
               >
                 <div>
+                  {eq.photo_url && <img src={eq.photo_url} alt={eq.name} className="mb-4 aspect-[4/3] w-full rounded-lg bg-slate-100 object-contain" />}
                   <div className="flex items-center justify-between mb-3">
                     <span className="bg-[#0B2A5B]/10 text-[#0B2A5B] font-mono text-[11px] font-bold px-2 py-0.5 rounded">
-                      {getDeptCode(eq.department_id)}
+                      {dept.code}
                     </span>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
                       eq.status === 'available' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
@@ -182,16 +237,16 @@ export default function FacilitiesDirectoryPage() {
                     {eq.name}
                   </h3>
 
-                  <div className="text-xs text-slate-600 mt-2 font-medium">
+                  {eq.model_make && <div className="text-xs text-slate-600 mt-2 font-medium">
                     <strong>Model / Make:</strong> {eq.model_make}
-                  </div>
+                  </div>}
 
-                  <p className="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">
+                  {eq.specifications && <p className="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">
                     {eq.specifications}
-                  </p>
+                  </p>}
 
                   <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 space-y-1">
-                    <div><strong>Location:</strong> {eq.location}</div>
+                    {eq.location && <span className="inline-block rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-900">{/^[A-Z]\d{3}$/i.test(eq.location) ? `Room ${eq.location}` : eq.location}</span>}
                     {eq.cost && <div><strong>Procurement Cost:</strong> {eq.cost}</div>}
                   </div>
                 </div>
@@ -228,7 +283,7 @@ export default function FacilitiesDirectoryPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filteredEquipment.map((eq) => (
+                {deptEquipment.map((eq) => (
                   <tr key={eq.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="py-3 px-4 font-bold text-[#0B2A5B]">
                       <Link href={`/facilities/${eq.id}`} className="hover:underline">
@@ -262,6 +317,14 @@ export default function FacilitiesDirectoryPage() {
             </table>
           </div>
         )}
+                </div>
+              )}
+              {deptLabs.length === 0 && deptEquipment.length === 0 && software.length === 0 && (
+                <p className="py-6 text-sm text-slate-600">No laboratories or equipment listed for this department in this view.</p>
+              )}
+            </section>
+          );
+        })}
       </div>
     </div>
   );

@@ -13,6 +13,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { StorageService } from '@/lib/storage';
+import { INSTITUTION_CONTACT } from '@/lib/institution-contact';
 import { Department } from '@/types/database';
 
 export default function ContactDeskPage() {
@@ -100,19 +101,25 @@ export default function ContactDeskPage() {
                 <div className="flex items-start gap-3">
                   <Phone className="w-5 h-5 text-[#0B2A5B] flex-shrink-0 mt-0.5" />
                   <div>
-                    <strong className="text-slate-900 block text-sm">R&D Telephone Direct:</strong>
-                    <span>+91 80 2842 5012 / 5013</span>
+                    <strong className="text-slate-900 block text-sm">Mobile</strong>
+                    {INSTITUTION_CONTACT.mobiles.map(mobile => <a key={mobile.href} href={mobile.href} className="block text-[#0B2A5B] hover:underline">{mobile.display}</a>)}
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
                   <Mail className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <strong className="text-slate-900 block text-sm">Official Email:</strong>
-                    <a href="mailto:rd@kssem.edu.in" className="text-[#0B2A5B] hover:underline font-semibold">
-                      rd@kssem.edu.in
+                    <strong className="text-slate-900 block text-sm">Contact Email</strong>
+                    <a href={`mailto:${INSTITUTION_CONTACT.email}`} className="text-[#0B2A5B] hover:underline font-semibold">
+                      {INSTITUTION_CONTACT.email}
                     </a>
-                    <span className="text-slate-400 block mt-0.5">principal@kssem.edu.in</span>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="w-5 shrink-0" />
+                  <div>
+                    <strong className="text-slate-900 block text-sm">Institution Website</strong>
+                    <a href={INSTITUTION_CONTACT.websiteUrl} target="_blank" rel="noopener noreferrer" className="text-[#0B2A5B] hover:underline">{INSTITUTION_CONTACT.website}</a>
                   </div>
                 </div>
 

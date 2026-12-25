@@ -123,6 +123,7 @@ export default function AdminEquipmentPage() {
               >
                 <option value="available">Available for Testing</option>
                 <option value="under_maintenance">Under Maintenance</option>
+                  <option value="not_specified">Not Specified</option>
               </select>
             </div>
             <div>

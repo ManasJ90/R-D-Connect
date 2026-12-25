@@ -1,4 +1,8 @@
 import { INITIAL_FACULTY } from '@/lib/initial-faculty';
+import { INITIAL_LABS, CSE_LABS, AIDS_LABS, CIVIL_LABS, ECE_LABS } from '@/lib/initial-labs';
+import { CHEMISTRY_EQUIPMENT, A112_EQUIPMENT, MECHANICAL_EQUIPMENT } from '@/lib/initial-equipment';
+import { applyFacultySpecialties, VASUDEV_RESEARCH_DOCUMENT } from '@/lib/faculty-specialties';
+import { DEPARTMENT_HEADS, headPhoto } from '@/lib/department-heads';
 import {
   Department,
   Faculty,
@@ -118,16 +122,40 @@ export const INITIAL_DEPARTMENTS: Department[] = [
     is_active: true,
     sort_order: 7,
     thrust_areas: []
-  }
+  },
+  ...([
+    ['chemistry', 'Chemistry', 'CHEM', 8],
+    ['physics', 'Physics', 'PHY', 9],
+  ] as const).map(([slug, name, code, order]): Department => ({
+    id: `dept-${slug}`, slug, name, code, sort_order: order, is_active: true,
+    vision: `Support teaching and research in ${name} for engineering education.`,
+    mission: `Connect foundational ${name} concepts with practical engineering applications.`,
+    hod_name: '', hod_message: '', thrust_areas: [],
+  }))
 ];
+
+function applyDepartmentHeads(departments: Department[]): Department[] {
+  return departments.map(dept => {
+    const head = DEPARTMENT_HEADS.find(h => h.department === dept.slug);
+    if (!head) return dept;
+    return {
+      ...dept,
+      hod_name: head.name,
+      hod_photo_url: headPhoto(head.slug),
+      hod_message: dept.hod_name === head.name ? dept.hod_message : '',
+    };
+  });
+}
+
+INITIAL_DEPARTMENTS.splice(0, INITIAL_DEPARTMENTS.length, ...applyDepartmentHeads(INITIAL_DEPARTMENTS));
 
 export const INITIAL_SITE_SETTINGS: SiteSettings = {
   institution_name: 'K. S. School of Engineering and Management',
   parent_trust: 'Kammavari Sangham (R) 1952, K. S. Group of Institutions',
   accreditation_text: 'Affiliated to VTU Belagavi, Approved by AICTE New Delhi, Accredited by NAAC & NBA (CSE, ECE, ME, CV)',
   address: '#15, Mallasandra, Off Kanakapura Road, Bengaluru - 560109, Karnataka, India',
-  phone: '+91 80 2842 5012 / 5013',
-  email: 'principal@kssem.edu.in / rd@kssem.edu.in',
+  phone: '+91-96060 64188, +91-99007 10055',
+  email: 'principal@kssem.edu.in',
   rd_dean_name: 'Dr. K. Rama Narasimha',
   rd_dean_title: 'Principal & Director, KSSEM | Convener, R&D Cell',
   rd_dean_message: 'Research and Development is the cornerstone of intellectual growth and nation-building at KSSEM. Our R&D Cell empowers faculty and students with seed funding, research centers, industry MoUs, and patent filing support to transform visionary ideas into impactful societal solutions.',
@@ -205,6 +233,15 @@ export const StorageService = {
   // Departments
   getDepartments: (): Department[] => {
     const deps = getItem<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
+    if (typeof window !== 'undefined' && !getItem('kssem_department_heads_v2', false)) {
+      const updated = applyDepartmentHeads(deps);
+      for (const seed of INITIAL_DEPARTMENTS.filter(d => d.slug === 'chemistry' || d.slug === 'physics')) {
+        if (!updated.some(d => d.id === seed.id || d.slug === seed.slug)) updated.push(seed);
+      }
+      deps.splice(0, deps.length, ...updated);
+      setItem(STORAGE_KEYS.DEPARTMENTS, deps);
+      setItem('kssem_department_heads_v2', true);
+    }
     if (typeof window !== 'undefined' && !getItem('kssem_applied_science_added_v1', false)) {
       if (!deps.some(d => d.id === 'dept-applied-science' || d.slug.toLowerCase() === 'applied-science')) {
         deps.push(INITIAL_DEPARTMENTS.find(d => d.id === 'dept-applied-science')!);
@@ -255,6 +292,24 @@ export const StorageService = {
       setItem(STORAGE_KEYS.FACULTY, list);
       setItem('kssem_supplied_faculty_added_v1', true);
     }
+    if (typeof window !== 'undefined' && !getItem('kssem_department_faculty_v2', false)) {
+      const normalizeName = (name: string) => name.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)[. ]+/, '').replace(/[^a-z0-9]/g, '');
+      for (const seed of INITIAL_FACULTY.filter(f => f.department_id)) {
+        const index = list.findIndex(f => f.id === seed.id || normalizeName(f.name) === normalizeName(seed.name));
+        if (index < 0) list.push(seed);
+        else list[index] = { ...list[index], name: seed.name, designation: seed.designation,
+          qualification: seed.qualification, department_id: seed.department_id,
+          photo_url: seed.photo_url || list[index].photo_url };
+      }
+      setItem(STORAGE_KEYS.FACULTY, list);
+      setItem('kssem_department_faculty_v2', true);
+    }
+    if (typeof window !== 'undefined' && !getItem('kssem_faculty_specialties_v1', false)) {
+      const updated = list.map(applyFacultySpecialties);
+      setItem(STORAGE_KEYS.FACULTY, updated);
+      setItem('kssem_faculty_specialties_v1', true);
+      return updated;
+    }
     return list;
   },
 
@@ -282,7 +337,43 @@ export const StorageService = {
 
   // Labs
   getLabs: (): Lab[] => {
-    return getItem<Lab[]>(STORAGE_KEYS.LABS, []);
+    const labs = getItem<Lab[]>(STORAGE_KEYS.LABS, []);
+    if (typeof window !== 'undefined' && !getItem('kssem_csbs_labs_added_v1', false)) {
+      for (const seed of INITIAL_LABS) {
+        if (!labs.some(lab => lab.id === seed.id)) labs.push(seed);
+      }
+      setItem(STORAGE_KEYS.LABS, labs);
+      setItem('kssem_csbs_labs_added_v1', true);
+    }
+    if (typeof window !== 'undefined' && !getItem('kssem_cse_labs_added_v1', false)) {
+      for (const seed of CSE_LABS) {
+        if (!labs.some(lab => lab.id === seed.id)) labs.push(seed);
+      }
+      setItem(STORAGE_KEYS.LABS, labs);
+      setItem('kssem_cse_labs_added_v1', true);
+    }
+    if (typeof window !== 'undefined' && !getItem('kssem_aids_labs_added_v1', false)) {
+      for (const seed of AIDS_LABS) {
+        if (!labs.some(lab => lab.id === seed.id)) labs.push(seed);
+      }
+      setItem(STORAGE_KEYS.LABS, labs);
+      setItem('kssem_aids_labs_added_v1', true);
+    }
+    if (typeof window !== 'undefined' && !getItem('kssem_civil_labs_added_v1', false)) {
+      for (const seed of CIVIL_LABS) {
+        if (!labs.some(lab => lab.id === seed.id)) labs.push(seed);
+      }
+      setItem(STORAGE_KEYS.LABS, labs);
+      setItem('kssem_civil_labs_added_v1', true);
+    }
+    if (typeof window !== 'undefined' && !getItem('kssem_ece_labs_added_v1', false)) {
+      for (const seed of ECE_LABS) {
+        if (!labs.some(lab => lab.id === seed.id)) labs.push(seed);
+      }
+      setItem(STORAGE_KEYS.LABS, labs);
+      setItem('kssem_ece_labs_added_v1', true);
+    }
+    return labs;
   },
 
   saveLab: (lab: Lab): void => {
@@ -300,7 +391,29 @@ export const StorageService = {
 
   // Equipment - Starts ZERO
   getEquipment: (): Equipment[] => {
-    return getItem<Equipment[]>(STORAGE_KEYS.EQUIPMENT, []);
+    const equipment = getItem<Equipment[]>(STORAGE_KEYS.EQUIPMENT, []);
+    if (typeof window !== 'undefined' && !getItem('kssem_chemistry_equipment_added_v1', false)) {
+      for (const seed of CHEMISTRY_EQUIPMENT) {
+        if (!equipment.some(item => item.id === seed.id)) equipment.push(seed);
+      }
+      setItem(STORAGE_KEYS.EQUIPMENT, equipment);
+      setItem('kssem_chemistry_equipment_added_v1', true);
+    }
+    if (typeof window !== 'undefined' && !getItem('kssem_a112_equipment_added_v1', false)) {
+      for (const seed of A112_EQUIPMENT) {
+        if (!equipment.some(item => item.id === seed.id)) equipment.push(seed);
+      }
+      setItem(STORAGE_KEYS.EQUIPMENT, equipment);
+      setItem('kssem_a112_equipment_added_v1', true);
+    }
+    if (typeof window !== 'undefined' && !getItem('kssem_mechanical_equipment_added_v1', false)) {
+      for (const seed of MECHANICAL_EQUIPMENT) {
+        if (!equipment.some(item => item.id === seed.id)) equipment.push(seed);
+      }
+      setItem(STORAGE_KEYS.EQUIPMENT, equipment);
+      setItem('kssem_mechanical_equipment_added_v1', true);
+    }
+    return equipment;
   },
 
   getEquipmentById: (id: string): Equipment | undefined => {
@@ -356,7 +469,13 @@ export const StorageService = {
 
   // Publications - Starts ZERO
   getPublications: (): Publication[] => {
-    return getItem<Publication[]>(STORAGE_KEYS.PUBLICATIONS, []);
+    const publications = getItem<Publication[]>(STORAGE_KEYS.PUBLICATIONS, []);
+    if (typeof window !== 'undefined' && !getItem('kssem_research_document_added_v1', false)) {
+      if (!publications.some(p => p.id === VASUDEV_RESEARCH_DOCUMENT.id)) publications.push(VASUDEV_RESEARCH_DOCUMENT);
+      setItem(STORAGE_KEYS.PUBLICATIONS, publications);
+      setItem('kssem_research_document_added_v1', true);
+    }
+    return publications;
   },
 
   savePublication: (pub: Publication): void => {

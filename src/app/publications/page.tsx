@@ -16,6 +16,7 @@ import { StorageService } from '@/lib/storage';
 import { FacultySearchInput } from '@/components/FacultySearchInput';
 import { Publication, Department } from '@/types/database';
 import { triggerPrint } from '@/lib/utils';
+import { STUDENT_PROJECTS } from '@/lib/student-projects';
 
 export default function PublicationsPage() {
   const [publications, setPublications] = useState<Publication[]>([]);
@@ -45,6 +46,11 @@ export default function PublicationsPage() {
     return d ? d.code : deptId;
   };
 
+  const matchingStudentProjects = STUDENT_PROJECTS.filter(project =>
+    (selectedDept === 'ALL' || project.department_id === selectedDept) &&
+    project.title.toLowerCase().includes(searchQuery.trim().toLowerCase())
+  );
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] py-10">
       <div className="max-w-7xl mx-auto px-4 space-y-8">
@@ -55,10 +61,10 @@ export default function PublicationsPage() {
               Scholarly Footprint
             </div>
             <h1 className="text-3xl font-extrabold font-heading text-[#0B2A5B]">
-              Indexed Journal Publications
+              Publications & Research Documents
             </h1>
             <p className="text-sm text-slate-600 mt-2 max-w-2xl">
-              Repository of high-impact research papers authored by KSSEM faculty and scholars, indexed across Scopus, Web of Science, IEEE, and UGC Care.
+              Browse faculty publications and research documents.
             </p>
           </div>
 
@@ -95,6 +101,7 @@ export default function PublicationsPage() {
               <option value="WoS">Web of Science</option>
               <option value="UGC Care">UGC Care</option>
               <option value="IEEE">IEEE</option>
+              <option value="Not specified">Indexing not specified</option>
             </select>
 
             <select
@@ -148,10 +155,10 @@ export default function PublicationsPage() {
                       {getDeptCode(pub.department_id)}
                     </span>
                     <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded uppercase">
-                      {pub.indexing}
+                      {pub.document_type === 'research_document' ? 'Research document' : pub.indexing}
                     </span>
                     <span className="text-xs text-slate-400 font-mono">
-                      {pub.year}
+                      {pub.year || ''}
                     </span>
                   </div>
 
@@ -161,20 +168,20 @@ export default function PublicationsPage() {
 
                   <div className="text-xs text-slate-600">
                     <span className="font-semibold text-slate-800">{pub.faculty_name || 'KSSEM Faculty'}</span> • 
-                    <span className="italic ml-1">{pub.journal_name}</span>
+                    {pub.journal_name && <span className="italic ml-1">{pub.journal_name}</span>}
                     {pub.doi && <span className="ml-2 font-mono text-[11px] text-slate-500">DOI: {pub.doi}</span>}
                   </div>
                 </div>
 
-                {pub.doi && (
+                {(pub.doi || pub.pdf_url) && (
                   <div className="flex-shrink-0">
                     <a
-                      href={`https://doi.org/${pub.doi}`}
+                      href={pub.pdf_url || `https://doi.org/${pub.doi}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded text-xs font-semibold"
                     >
-                      <span>View DOI</span>
+                      <span>{pub.pdf_url ? 'View PDF' : 'View DOI'}</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   </div>
@@ -182,6 +189,27 @@ export default function PublicationsPage() {
               </div>
             ))}
           </div>
+        )}
+        {matchingStudentProjects.length > 0 && selectedIndexing === 'ALL' && (
+          <section id="student-projects" className="space-y-5 border-t border-slate-200 pt-8">
+            <div>
+              <h2 className="text-2xl font-bold font-heading text-[#0B2A5B]">Student Projects</h2>
+              <p className="mt-1 text-sm text-slate-600">Projects listed by department.</p>
+            </div>
+            {departments.filter(d => matchingStudentProjects.some(p => p.department_id === d.id)).map(dept => (
+              <div key={dept.id} className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
+                <h3 className="text-lg font-bold text-[#0B2A5B]">{dept.name}</h3>
+                <ul className="divide-y divide-slate-100">
+                  {matchingStudentProjects.filter(p => p.department_id === dept.id).map(project => (
+                    <li key={project.id} className="py-3">
+                      <div className="text-sm font-semibold text-slate-800">{project.title}{project.title_cropped && !project.title.endsWith('…') ? '…' : ''}</div>
+                      {project.title_cropped && <span className="text-xs text-slate-500">Title cropped in source</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
         )}
       </div>
     </div>

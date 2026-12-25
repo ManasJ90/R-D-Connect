@@ -23,6 +23,11 @@ import {
   Layers,
   Sparkles
 } from 'lucide-react';
+import { DepartmentHeads } from '@/components/DepartmentHeads';
+import { LabCard } from '@/components/LabCard';
+import { SoftwareList } from '@/components/SoftwareList';
+import { departmentSoftware } from '@/lib/lab-software';
+import { equipmentInDepartment } from '@/lib/initial-equipment';
 import { StorageService } from '@/lib/storage';
 import { FacultySearchInput } from '@/components/FacultySearchInput';
 import { matchesFaculty } from '@/lib/faculty-search';
@@ -63,7 +68,7 @@ export default function DepartmentSubPortalPage() {
       setDept(currentDept);
       setFacultyList(StorageService.getFaculty().filter(f => f.department_id === currentDept.id));
       setLabList(StorageService.getLabs().filter(l => l.department_id === currentDept.id));
-      setEquipmentList(StorageService.getEquipment().filter(e => e.department_id === currentDept.id));
+      setEquipmentList(StorageService.getEquipment().filter(e => equipmentInDepartment(e, currentDept.id)));
       setProjectList(StorageService.getProjects().filter(p => p.department_id === currentDept.id));
       setPublicationList(StorageService.getPublications().filter(pb => pb.department_id === currentDept.id));
       setPatentList(StorageService.getPatents().filter(pt => pt.department_id === currentDept.id));
@@ -95,7 +100,7 @@ export default function DepartmentSubPortalPage() {
     { id: 'vision', label: 'Vision & Mission', icon: Compass },
     { id: 'faculty', label: `Faculty Directory (${facultyList.length})`, icon: Users },
     { id: 'thrust', label: 'Research Areas & Thrust', icon: Layers },
-    { id: 'labs', label: `Labs & Equipment (${equipmentList.length})`, icon: FlaskConical },
+    { id: 'labs', label: `Labs & Equipment (${labList.length + equipmentList.length})`, icon: FlaskConical },
     { id: 'projects', label: `Projects & Publications (${projectList.length + publicationList.length})`, icon: BookMarked },
     { id: 'patents', label: `Patents & Achievements (${patentList.length})`, icon: Award },
     { id: 'contact', label: 'Gallery & Contact', icon: Mail },
@@ -158,8 +163,7 @@ export default function DepartmentSubPortalPage() {
 
             <div className="mt-6 pt-4 border-t border-slate-100 px-2 text-xs space-y-2">
               <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Head of Department</div>
-              <div className="font-bold text-[#0B2A5B]">{dept.hod_name}</div>
-              <div className="text-slate-500 text-[11px]">Department of {dept.code}</div>
+              <DepartmentHeads department={dept} />
             </div>
           </div>
 
@@ -177,29 +181,14 @@ export default function DepartmentSubPortalPage() {
                   </h2>
                 </div>
 
-                <div className="bg-slate-50 p-6 rounded-2xl border-l-4 border-[#A81F24] space-y-4">
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-2xl overflow-hidden bg-slate-100 border-2 border-[#F5B800] shadow-sm flex items-center justify-center flex-shrink-0">
-                      {dept.hod_photo_url ? (
-                        <img
-                          src={dept.hod_photo_url}
-                          alt={dept.hod_name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-[#0B2A5B] text-amber-300 flex items-center justify-center font-bold text-lg font-cinzel">
-                          {dept.code.slice(0, 2)}
-                        </div>
-                      )}
-                    </div>
-                    <div>
-                      <h3 className="text-base font-bold text-[#0B2A5B]">{dept.hod_name}</h3>
-                      <p className="text-xs text-slate-500">Professor & Head of Department</p>
-                    </div>
-                  </div>
-                  <blockquote className="text-xs md:text-sm text-slate-700 italic leading-relaxed">
-                    &quot;{dept.hod_message}&quot;
-                  </blockquote>
+                <div className="space-y-4">
+                  <h3 className="text-lg font-bold text-[#0B2A5B]">Head of Department</h3>
+                  <DepartmentHeads department={dept} large />
+                  {dept.hod_message && (
+                    <blockquote className="text-sm text-slate-700 italic leading-relaxed">
+                      &quot;{dept.hod_message}&quot;
+                    </blockquote>
+                  )}
                 </div>
 
                 <div className="space-y-3">
@@ -373,14 +362,15 @@ export default function DepartmentSubPortalPage() {
                     </h2>
                   </div>
                   <Link
-                    href="/facilities"
+                      href={`/facilities?department=${dept.id}`}
                     className="text-xs font-semibold text-[#0B2A5B] hover:text-[#A81F24]"
                   >
                     All Facilities →
                   </Link>
                 </div>
 
-                {equipmentList.length === 0 && labList.length === 0 ? (
+                  <SoftwareList software={departmentSoftware(dept.id)} />
+                  {equipmentList.length === 0 && labList.length === 0 ? (
                   /* Graceful Empty State */
                   <div className="text-center py-12 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-300 space-y-3">
                     <FlaskConical className="w-10 h-10 text-slate-400 mx-auto" />
@@ -391,11 +381,17 @@ export default function DepartmentSubPortalPage() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {equipmentList.map((eq) => (
+                      {labList.length > 0 && (
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                          {labList.map(lab => <LabCard key={lab.id} lab={lab} />)}
+                        </div>
+                      )}
+                      {equipmentList.map((eq) => (
                       <div
                         key={eq.id}
                         className="p-4 rounded-xl border border-slate-200 bg-white hover:border-[#0B2A5B] transition-colors space-y-2"
                       >
+                          {eq.photo_url && <img src={eq.photo_url} alt={eq.name} className="max-h-64 w-full rounded-lg bg-slate-100 object-contain" />}
                         <div className="flex items-center justify-between">
                           <h4 className="font-bold text-[#0B2A5B] text-sm">{eq.name}</h4>
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
@@ -404,10 +400,11 @@ export default function DepartmentSubPortalPage() {
                             {eq.status.replace('_', ' ')}
                           </span>
                         </div>
-                        <div className="text-xs text-slate-600"><strong>Make/Model:</strong> {eq.model_make}</div>
-                        <div className="text-xs text-slate-600"><strong>Specifications:</strong> {eq.specifications}</div>
-                        <div className="text-xs text-slate-500"><strong>Location:</strong> {eq.location}</div>
-                        <div className="pt-2 text-xs text-[#A81F24]"><strong>Booking Contact:</strong> {eq.booking_contact}</div>
+                          {eq.model_make && <div className="text-xs text-slate-600"><strong>Make/Model:</strong> {eq.model_make}</div>}
+                          {eq.specifications && <div className="text-xs text-slate-600"><strong>Specifications:</strong> {eq.specifications}</div>}
+                          {eq.location && <span className="inline-block rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">{/^[A-Z]\d{3}$/i.test(eq.location) ? `Room ${eq.location}` : eq.location}</span>}
+                          {eq.booking_contact && <div className="pt-2 text-xs text-[#A81F24]"><strong>Booking Contact:</strong> {eq.booking_contact}</div>}
+                          <Link href={`/facilities/${eq.id}`} className="block text-xs font-semibold text-[#A81F24] hover:underline">View equipment →</Link>
                       </div>
                     ))}
                   </div>
@@ -516,8 +513,8 @@ export default function DepartmentSubPortalPage() {
                       Department of {dept.name}, Academic Block, KSSEM Campus, Off Kanakapura Road, Bengaluru.
                     </p>
                     <div className="space-y-1 pt-2">
-                      <div><strong>Email:</strong> hod.{dept.code.toLowerCase()}@kssem.edu.in</div>
-                      <div><strong>Phone:</strong> +91 80 2842 5012 / 5013</div>
+                      <div><strong>Institutional email:</strong> <a href="mailto:principal@kssem.edu.in">principal@kssem.edu.in</a></div>
+                      <div><strong>Institutional mobile:</strong> <a href="tel:+919606064188">+91-96060 64188</a> / <a href="tel:+919900710055">+91-99007 10055</a></div>
                     </div>
                   </div>
 

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Building2, ArrowRight, BookOpen, ShieldCheck, Award } from 'lucide-react';
+import { DepartmentHeads } from '@/components/DepartmentHeads';
 import { StorageService } from '@/lib/storage';
 import { Department } from '@/types/database';
 
@@ -54,7 +55,7 @@ export default function DepartmentsIndexPage() {
 
                 <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-700">
                   <div className="font-semibold text-slate-900 mb-0.5">Head of Department:</div>
-                  <div className="text-slate-600">{dept.hod_name}</div>
+                  <DepartmentHeads department={dept} />
                 </div>
 
                 {dept.thrust_areas && (

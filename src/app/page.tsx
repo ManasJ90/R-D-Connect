@@ -35,7 +35,7 @@ export default function HomePage() {
 
   // Dynamic stats from real storage
   const [stats, setStats] = useState({
-    departmentsCount: 7,
+    departmentsCount: 9,
     facultyCount: 0,
     equipmentCount: 0,
     projectsCount: 0,
@@ -70,7 +70,7 @@ export default function HomePage() {
     {
       badge: 'R&D CONNECT • Institutional Research Hub',
       title: 'R&D Connect: Pioneering Research & Innovation at KSSEM',
-      subtitle: 'Catalyzing interdisciplinary discovery across 7 academic departments, state-of-the-art research laboratories, and VTU-recognized Ph.D. centers.',
+      subtitle: `Catalyzing interdisciplinary discovery across ${stats.departmentsCount} academic departments, state-of-the-art research laboratories, and VTU-recognized Ph.D. centers.`,
       ctaPrimary: { label: 'Explore Department Portals', href: '/departments' },
       ctaSecondary: { label: 'Specialized Labs & Equipment', href: '/facilities' },
     },
@@ -85,8 +85,8 @@ export default function HomePage() {
       badge: 'R&D CONNECT • Patents & Intellectual Property',
       title: 'R&D Connect: Protecting and Commercializing Inventions',
       subtitle: 'Dedicated IPR and Patent facilitation cell from initial prior-art novelty search to complete patent grant and technology licensing.',
-      ctaPrimary: { label: 'Patents & IPR Directory', href: '/patents' },
-      ctaSecondary: { label: 'Industry MoUs', href: '/mous' },
+      ctaPrimary: { label: 'Explore Publications', href: '/publications' },
+      ctaSecondary: { label: 'Research Cell Direct Desk', href: '/rd/contact' },
     }
   ];
 
@@ -193,7 +193,7 @@ export default function HomePage() {
       {/* 2. DYNAMIC LIVE COUNTERS & INSTITUTIONAL METRICS */}
       <section className="bg-white border-b border-slate-200 py-8 shadow-xs">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {/* Stat 1 */}
             <div className="bg-[#F8FAFC] border border-slate-200 p-4 rounded-xl text-center hover:border-[#A81F24] transition-all">
               <Building2 className="w-5 h-5 text-[#A81F24] mx-auto mb-1.5" />
@@ -215,26 +215,6 @@ export default function HomePage() {
               <div className="text-[11px] font-semibold text-slate-600 uppercase tracking-wide">Major Equipment</div>
             </div>
 
-            {/* Stat 4 */}
-            <div className="bg-[#F8FAFC] border border-slate-200 p-4 rounded-xl text-center hover:border-blue-600 transition-all">
-              <BookMarked className="w-5 h-5 text-blue-600 mx-auto mb-1.5" />
-              <div className="text-2xl font-extrabold text-[#0B2A5B] font-heading">{stats.projectsCount}</div>
-              <div className="text-[11px] font-semibold text-slate-600 uppercase tracking-wide">Funded Projects</div>
-            </div>
-
-            {/* Stat 5 */}
-            <div className="bg-[#F8FAFC] border border-slate-200 p-4 rounded-xl text-center hover:border-[#8B1117] transition-all">
-              <FileText className="w-5 h-5 text-[#8B1117] mx-auto mb-1.5" />
-              <div className="text-2xl font-extrabold text-[#0B2A5B] font-heading">{stats.publicationsCount}</div>
-              <div className="text-[11px] font-semibold text-slate-600 uppercase tracking-wide">Scopus / WoS Papers</div>
-            </div>
-
-            {/* Stat 6 */}
-            <div className="bg-[#F8FAFC] border border-slate-200 p-4 rounded-xl text-center hover:border-amber-600 transition-all">
-              <Award className="w-5 h-5 text-amber-600 mx-auto mb-1.5" />
-              <div className="text-2xl font-extrabold text-[#0B2A5B] font-heading">{stats.patentsCount}</div>
-              <div className="text-[11px] font-semibold text-slate-600 uppercase tracking-wide">Patents Filed/Granted</div>
-            </div>
           </div>
         </div>
       </section>

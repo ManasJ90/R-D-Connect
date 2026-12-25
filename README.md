@@ -1,6 +1,6 @@
 # KSSEM Research & Development Portal
 
-Official Research & Development web application for **K. S. School of Engineering and Management (KSSEM)**, Bengaluru.
+Sample Research & Development web application for **K. S. School of Engineering and Management (KSSEM)**, Bengaluru. This is not the official KSSEM website.
 Affiliated to **VTU Belagavi**, Approved by **AICTE New Delhi**, Accredited by **NAAC & NBA** (CSE, ECE, ME, CV).
 
 ---

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Award, BookOpen, ShieldCheck } from 'lucide-react';
+import { BookOpen, ShieldCheck } from 'lucide-react';
 
 export const Header: React.FC = () => {
   return (
@@ -61,13 +61,7 @@ export const Header: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded text-amber-900 shadow-2xs">
-            <Award className="w-4 h-4 text-[#A81F24]" />
-            <div className="text-left leading-tight">
-              <span className="font-bold block text-[10px] text-[#A81F24]">NAAC & NBA ACCREDITED</span>
-              <span className="text-[9px] text-amber-800">CSE • ECE • ME • CV</span>
-            </div>
-          </div>
+
         </div>
       </div>
     </header>

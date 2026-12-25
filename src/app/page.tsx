@@ -35,7 +35,7 @@ export default function HomePage() {
 
   // Dynamic stats from real storage
   const [stats, setStats] = useState({
-    departmentsCount: 6,
+    departmentsCount: 7,
     facultyCount: 0,
     equipmentCount: 0,
     projectsCount: 0,
@@ -70,7 +70,7 @@ export default function HomePage() {
     {
       badge: 'R&D CONNECT • Institutional Research Hub',
       title: 'R&D Connect: Pioneering Research & Innovation at KSSEM',
-      subtitle: 'Catalyzing interdisciplinary discovery across 6 academic departments, state-of-the-art research laboratories, and VTU-recognized Ph.D. centers.',
+      subtitle: 'Catalyzing interdisciplinary discovery across 7 academic departments, state-of-the-art research laboratories, and VTU-recognized Ph.D. centers.',
       ctaPrimary: { label: 'Explore Department Portals', href: '/departments' },
       ctaSecondary: { label: 'Specialized Labs & Equipment', href: '/facilities' },
     },

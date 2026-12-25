@@ -24,6 +24,8 @@ import {
   Sparkles
 } from 'lucide-react';
 import { StorageService } from '@/lib/storage';
+import { FacultySearchInput } from '@/components/FacultySearchInput';
+import { matchesFaculty } from '@/lib/faculty-search';
 import { 
   Department, 
   Faculty, 
@@ -43,6 +45,8 @@ export default function DepartmentSubPortalPage() {
     'about' | 'vision' | 'faculty' | 'thrust' | 'labs' | 'projects' | 'patents' | 'contact'
   >('about');
 
+  const [facultyQuery, setFacultyQuery] = useState('');
+
   // Filtered collections
   const [facultyList, setFacultyList] = useState<Faculty[]>([]);
   const [labList, setLabList] = useState<Lab[]>([]);
@@ -53,6 +57,7 @@ export default function DepartmentSubPortalPage() {
 
   useEffect(() => {
     if (!slug) return;
+    setFacultyQuery('');
     const currentDept = StorageService.getDepartmentBySlug(slug);
     if (currentDept) {
       setDept(currentDept);
@@ -279,7 +284,7 @@ export default function DepartmentSubPortalPage() {
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {facultyList.map((fac) => (
+                    {facultyList.filter(f => matchesFaculty(f, facultyQuery)).map((fac) => (
                       <div
                         key={fac.id}
                         className="p-4 rounded-2xl border border-slate-200 hover:border-[#0B2A5B] transition-colors bg-white shadow-2xs space-y-3"
@@ -306,7 +311,7 @@ export default function DepartmentSubPortalPage() {
                         </div>
 
                         <div className="text-xs text-slate-700 pt-1 border-t border-slate-100">
-                          <strong>Specialization:</strong> {fac.specialization}
+                          <strong>Specialization:</strong> {fac.specialization || 'Not specified'}
                         </div>
                         <div className="pt-1 flex items-center gap-3 text-xs">
                           <Link

@@ -34,6 +34,7 @@ const NAV_ITEMS = [
       { label: 'Civil Engineering (Civil)', href: '/departments/civil' },
       { label: 'Mechanical Engineering (ME)', href: '/departments/mechanical' },
       { label: 'Electronics & Comm (ECE)', href: '/departments/ece' },
+      { label: 'Applied Science (AS)', href: '/departments/applied-science' },
       { label: 'All Department Sub-Portals →', href: '/departments' },
     ]
   },
@@ -165,7 +166,7 @@ export const Navbar: React.FC = () => {
 
                 {item.dropdown && (
                   <div className="pl-8 space-y-1 py-1">
-                    {item.dropdown.slice(0, 6).map((sub) => (
+                    {item.dropdown.slice(0, -1).map((sub) => (
                       <Link
                         key={sub.href}
                         href={sub.href}

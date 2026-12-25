@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Award, Search, Filter, Printer, CheckCircle, ShieldCheck } from 'lucide-react';
 import { StorageService } from '@/lib/storage';
+import { FacultySearchInput } from '@/components/FacultySearchInput';
 import { Patent, Department } from '@/types/database';
 import { triggerPrint } from '@/lib/utils';
 
@@ -55,7 +56,7 @@ export default function PatentsPage() {
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs no-print">
           <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
+            <FacultySearchInput
               type="text"
               placeholder="Search by patent title, application number, or inventor..."
               value={searchQuery}

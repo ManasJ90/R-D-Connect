@@ -1,3 +1,4 @@
+import { INITIAL_FACULTY } from '@/lib/initial-faculty';
 import {
   Department,
   Faculty,
@@ -104,6 +105,19 @@ export const INITIAL_DEPARTMENTS: Department[] = [
     is_active: true,
     sort_order: 6,
     thrust_areas: ['VLSI Design & Semiconductor Devices', '5G / 6G Wireless Communication', 'Embedded IoT Systems', 'Biomedical Signal Processing']
+  },
+  {
+    id: 'dept-applied-science',
+    name: 'Applied Science',
+    code: 'AS',
+    slug: 'applied-science',
+    vision: 'Support foundational science education and interdisciplinary research in engineering.',
+    mission: 'Connect applied mathematics, science and engineering through teaching and research.',
+    hod_name: 'Not yet specified',
+    hod_message: '',
+    is_active: true,
+    sort_order: 7,
+    thrust_areas: []
   }
 ];
 
@@ -191,6 +205,13 @@ export const StorageService = {
   // Departments
   getDepartments: (): Department[] => {
     const deps = getItem<Department[]>(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
+    if (typeof window !== 'undefined' && !getItem('kssem_applied_science_added_v1', false)) {
+      if (!deps.some(d => d.id === 'dept-applied-science' || d.slug.toLowerCase() === 'applied-science')) {
+        deps.push(INITIAL_DEPARTMENTS.find(d => d.id === 'dept-applied-science')!);
+      }
+      setItem(STORAGE_KEYS.DEPARTMENTS, deps);
+      setItem('kssem_applied_science_added_v1', true);
+    }
     if (!deps || deps.length === 0) {
       setItem(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
       return INITIAL_DEPARTMENTS;
@@ -221,9 +242,20 @@ export const StorageService = {
     StorageService.logAudit('ADMIN', 'DELETE', 'departments', id, 'Deleted department');
   },
 
-  // Faculty - Starts ZERO
+  // Add the supplied profiles once while preserving existing records and later deletions.
   getFaculty: (): Faculty[] => {
-    return getItem<Faculty[]>(STORAGE_KEYS.FACULTY, []);
+    const list = getItem<Faculty[]>(STORAGE_KEYS.FACULTY, []);
+    if (typeof window !== 'undefined' && !getItem('kssem_supplied_faculty_added_v1', false)) {
+      const normalizeName = (name: string) => name.toLowerCase().replace(/^(dr|mr|mrs|ms|prof)[. ]+/, '').replace(/[^a-z0-9]/g, '');
+      for (const faculty of INITIAL_FACULTY) {
+        if (!list.some(f => f.id === faculty.id || normalizeName(f.name) === normalizeName(faculty.name))) {
+          list.push(faculty);
+        }
+      }
+      setItem(STORAGE_KEYS.FACULTY, list);
+      setItem('kssem_supplied_faculty_added_v1', true);
+    }
+    return list;
   },
 
   getFacultyById: (id: string): Faculty | undefined => {
@@ -410,7 +442,7 @@ export const StorageService = {
         table_name: 'departments',
         record_id: 'dept-initial',
         timestamp: new Date().toISOString(),
-        details: 'Initial system seeding: 6 core departments registered.'
+        details: 'Initial system seeding: 7 core departments registered.'
       }
     ]);
   },

@@ -5,3 +5,7 @@ node_modules
 .env.*.local
 out
 .vercel
+
+.next-preview
+preview-output.log
+preview-error.log

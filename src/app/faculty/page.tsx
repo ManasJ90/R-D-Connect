@@ -19,7 +19,9 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { StorageService } from '@/lib/storage';
+import { FacultySearchInput } from '@/components/FacultySearchInput';
 import { Faculty, Department } from '@/types/database';
+import { matchesFaculty } from '@/lib/faculty-search';
 import { triggerPrint } from '@/lib/utils';
 
 export default function FacultyDirectoryPage() {
@@ -35,12 +37,7 @@ export default function FacultyDirectoryPage() {
 
   const filteredFaculty = faculty.filter((f) => {
     const matchesDept = selectedDept === 'ALL' || f.department_id === selectedDept;
-    const q = searchQuery.toLowerCase();
-    const matchesSearch = 
-      f.name.toLowerCase().includes(q) ||
-      f.designation.toLowerCase().includes(q) ||
-      f.specialization.toLowerCase().includes(q) ||
-      f.research_interests.some(r => r.toLowerCase().includes(q));
+    const matchesSearch = matchesFaculty(f, searchQuery);
     return matchesDept && matchesSearch;
   });
 
@@ -81,7 +78,7 @@ export default function FacultyDirectoryPage() {
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row gap-4 items-center justify-between no-print">
           <div className="relative flex-1 w-full">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
+            <FacultySearchInput
               type="text"
               placeholder="Search by faculty name, designation, research interest, or domain..."
               value={searchQuery}
@@ -142,47 +139,31 @@ export default function FacultyDirectoryPage() {
                   {/* Top Bar with Department & Experience */}
                   <div className="flex items-center justify-between mb-3.5">
                     <span className="bg-[#0B2A5B]/10 text-[#0B2A5B] font-mono text-[11px] font-bold px-2.5 py-0.5 rounded">
-                      {getDeptCode(fac.department_id)}
+                      {fac.department_id ? getDeptCode(fac.department_id) : 'Department not specified'}
                     </span>
                     <span className="text-[11px] text-slate-400 font-medium">
-                      {fac.experience_years ? `${fac.experience_years} yrs exp` : 'Faculty Scholar'}
+                      {fac.experience_years ? `${fac.experience_years} yrs exp` : ''}
                     </span>
                   </div>
 
-                  {/* Faculty Photograph & Header Block */}
-                  <div className="flex items-start gap-4 mb-4">
-                    {/* Dedicated Faculty Photograph Space */}
-                    <div className="w-18 h-18 rounded-2xl overflow-hidden bg-slate-100 border-2 border-slate-200 shadow-xs flex-shrink-0 flex items-center justify-center group-hover:border-[#0B2A5B] transition-colors">
-                      {fac.photo_url ? (
-                        <img
-                          src={fac.photo_url}
-                          alt={fac.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-[#0B2A5B] to-[#5A0A0F] text-amber-300 flex items-center justify-center font-bold text-lg font-cinzel">
-                          {fac.name.split(' ').map(n => n[0]).slice(0, 2).join('')}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-base font-bold text-[#0B2A5B] group-hover:text-[#A81F24] transition-colors leading-snug truncate">
-                        {fac.name}
-                      </h3>
-                      <div className="text-xs font-semibold text-[#A81F24] mt-0.5">
-                        {fac.designation}
+                  {/* Faculty photograph and profile details */}
+                  <div className="mb-4 space-y-3">
+                    {fac.photo_url && (
+                      <div className="aspect-square overflow-hidden rounded-xl bg-slate-100">
+                        <img src={fac.photo_url} alt={fac.name} className="h-full w-full object-cover" />
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
-                        {fac.qualification}
-                      </div>
+                    )}
+                    <div>
+                      <h3 className="text-lg font-bold text-[#0B2A5B]">{fac.name}</h3>
+                      <div className="text-sm font-semibold text-[#A81F24]">{fac.designation}</div>
+                      <div className="text-xs text-slate-500">{fac.qualification}</div>
                     </div>
                   </div>
 
                   {/* Specialization & Thrust Interests */}
                   <div className="pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-700">
                     <div>
-                      <strong className="text-slate-900">Specialization:</strong> {fac.specialization}
+                      <strong className="text-slate-900">Specialization:</strong> {fac.specialization || 'Not specified'}
                     </div>
 
                     {fac.research_interests && fac.research_interests.length > 0 && (

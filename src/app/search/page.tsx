@@ -12,7 +12,9 @@ import {
   ArrowRight,
   Building2
 } from 'lucide-react';
+import { matchesFaculty } from '@/lib/faculty-search';
 import { StorageService } from '@/lib/storage';
+import { FacultySearchInput } from '@/components/FacultySearchInput';
 import { Faculty, Equipment, Project, Publication, Patent, Department } from '@/types/database';
 
 export default function UniversalSearchPage() {
@@ -35,11 +37,7 @@ export default function UniversalSearchPage() {
 
   const q = query.toLowerCase().trim();
 
-  const matchingFaculty = q ? faculty.filter(f => 
-    f.name.toLowerCase().includes(q) ||
-    f.specialization.toLowerCase().includes(q) ||
-    f.research_interests.some(r => r.toLowerCase().includes(q))
-  ) : [];
+  const matchingFaculty = q ? faculty.filter(f => matchesFaculty(f, q)) : [];
 
   const matchingEquipment = q ? equipment.filter(e => 
     e.name.toLowerCase().includes(q) ||
@@ -84,7 +82,7 @@ export default function UniversalSearchPage() {
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-md">
           <div className="relative">
             <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-            <input
+            <FacultySearchInput
               type="text"
               autoFocus
               placeholder="Search faculty, UTM, deep learning, grants, patents, authors..."
@@ -197,7 +195,7 @@ export default function UniversalSearchPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <Link href="/departments" className="p-4 bg-white rounded-xl border border-slate-200 hover:border-[#0B2A5B] text-center space-y-1 transition-colors">
               <Building2 className="w-6 h-6 text-[#A81F24] mx-auto" />
-              <div className="text-xs font-bold text-[#0B2A5B]">6 Departments</div>
+              <div className="text-xs font-bold text-[#0B2A5B]">{departments.length} Departments</div>
               <div className="text-[11px] text-slate-500">Sub-portals & HOD desks</div>
             </Link>
 

@@ -39,7 +39,7 @@ export default function FacultyProfilePage() {
       const dep = StorageService.getDepartments().find(d => d.id === fac.department_id);
       if (dep) setDepartment(dep);
 
-      setPublications(StorageService.getPublications().filter(p => p.faculty_id === fac.id || p.department_id === fac.department_id));
+      setPublications(StorageService.getPublications().filter(p => p.faculty_id === fac.id || (!!fac.department_id && p.department_id === fac.department_id)));
       setProjects(StorageService.getProjects().filter(pr => pr.principal_investigator_id === fac.id || pr.principal_investigator_name.toLowerCase().includes(fac.name.toLowerCase())));
       setPatents(StorageService.getPatents().filter(pt => pt.faculty_id === fac.id || pt.inventors.some(inv => inv.toLowerCase().includes(fac.name.toLowerCase()))));
     }
@@ -120,7 +120,7 @@ export default function FacultyProfilePage() {
               </h1>
 
               <div className="text-sm font-semibold text-[#A81F24]">
-                {faculty.designation} • Department of {department ? department.name : 'Engineering'}
+                {faculty.designation}{department ? ` • Department of ${department.name}` : ''}
               </div>
 
               <p className="text-xs text-slate-600 font-medium">
@@ -182,9 +182,9 @@ export default function FacultyProfilePage() {
             <div className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-[#A81F24]" />
               <span className="font-semibold">Email:</span>
-              <a href={`mailto:${faculty.email}`} className="text-[#0B2A5B] hover:underline">
-                {faculty.email}
-              </a>
+              {faculty.email ? (
+                <a href={`mailto:${faculty.email}`} className="text-[#0B2A5B] hover:underline">{faculty.email}</a>
+              ) : <span>Not specified</span>}
             </div>
             {faculty.phone && (
               <div className="flex items-center gap-2">
@@ -205,7 +205,7 @@ export default function FacultyProfilePage() {
           <div className="text-xs text-slate-700 space-y-3">
             <div>
               <strong className="text-slate-900 block mb-1">Primary Specialization:</strong>
-              <p className="bg-slate-50 p-3 rounded-lg border border-slate-200">{faculty.specialization}</p>
+              <p className="bg-slate-50 p-3 rounded-lg border border-slate-200">{faculty.specialization || 'Not specified'}</p>
             </div>
 
             {faculty.research_interests && faculty.research_interests.length > 0 && (

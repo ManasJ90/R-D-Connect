@@ -13,6 +13,7 @@ import {
   Building2 
 } from 'lucide-react';
 import { StorageService } from '@/lib/storage';
+import { FacultySearchInput } from '@/components/FacultySearchInput';
 import { Publication, Department } from '@/types/database';
 import { triggerPrint } from '@/lib/utils';
 
@@ -74,7 +75,7 @@ export default function PublicationsPage() {
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row gap-4 items-center justify-between no-print">
           <div className="relative flex-1 w-full">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
+            <FacultySearchInput
               type="text"
               placeholder="Search by publication title, journal, or author..."
               value={searchQuery}

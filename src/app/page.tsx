@@ -287,68 +287,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. DEAN'S WELCOME WITH PHOTOGRAPH SPACE & ANNOUNCEMENTS TICKER */}
+      {/* R&D notices and calls */}
       <section className="py-12 bg-slate-100/70 border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left: Dean R&D Message with Photo Frame */}
-            <div className="lg:col-span-7 bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-5">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#A81F24] uppercase tracking-wider">
-                <Lightbulb className="w-4 h-4 text-[#F5B800]" />
-                <span>Leadership Vision</span>
-              </div>
-
-              <h2 className="text-2xl font-bold font-heading text-[#0B2A5B]">
-                Message from Dean & Director (Research & Development)
-              </h2>
-
-              <div className="flex flex-col sm:flex-row gap-5 items-start bg-slate-50 p-5 rounded-2xl border-l-4 border-[#A81F24]">
-                {/* Dean Photograph / Dignified Academic Avatar */}
-                <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-[#0B2A5B] to-[#5A0A0F] text-amber-300 flex items-center justify-center font-bold text-2xl font-cinzel shadow-md ring-2 ring-[#F5B800] flex-shrink-0 overflow-hidden">
-                  {siteSettings?.rd_dean_photo_url ? (
-                    <img
-                      src={siteSettings.rd_dean_photo_url}
-                      alt={siteSettings.rd_dean_name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span>DR</span>
-                  )}
-                </div>
-
-                <div className="space-y-1">
-                  <h3 className="text-base font-bold text-[#0B2A5B]">
-                    {siteSettings?.rd_dean_name || 'Dr. K. Rama Narasimha'}
-                  </h3>
-                  <div className="text-xs text-[#A81F24] font-semibold">
-                    {siteSettings?.rd_dean_title || 'Principal & Director, KSSEM | Convener, R&D Cell'}
-                  </div>
-                  <blockquote className="text-xs text-slate-700 italic leading-relaxed pt-2">
-                    &quot;{siteSettings?.rd_dean_message || 'Research and Development is the cornerstone of intellectual growth and nation-building at KSSEM. Our R&D Cell empowers faculty and students with seed funding, research centers, industry MoUs, and patent filing support to transform visionary ideas into impactful societal solutions.'}&quot;
-                  </blockquote>
-                </div>
-              </div>
-
-              <div className="pt-2 flex items-center justify-between text-xs">
-                <Link
-                  href="/about"
-                  className="font-bold text-[#A81F24] hover:text-[#0B2A5B] flex items-center gap-1 transition-colors"
-                >
-                  <span>Read Full Institutional R&D Charter</span>
-                  <ChevronRight className="w-4 h-4" />
-                </Link>
-
-                <Link
-                  href="/rd/contact"
-                  className="bg-[#0B2A5B] hover:bg-[#5A0A0F] text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow transition-colors"
-                >
-                  Contact Desk Directly
-                </Link>
-              </div>
-            </div>
-
-            {/* Right: Announcements & Call for Proposals Ticker */}
-            <div className="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#0B2A5B] uppercase tracking-wider">
                   <Calendar className="w-4 h-4 text-[#A81F24]" />
@@ -388,7 +330,6 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
-          </div>
         </div>
       </section>
 

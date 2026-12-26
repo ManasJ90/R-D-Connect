@@ -15,7 +15,8 @@ import {
   Home, 
   BookMarked, 
   Info,
-  PhoneCall
+  PhoneCall,
+  LogIn
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -43,6 +44,7 @@ const NAV_ITEMS = [
   { label: 'Funded Projects', href: '/projects', icon: BookMarked },
   { label: 'Publications', href: '/publications', icon: FileText },
   { label: 'R&D Desk', href: '/rd/contact', icon: PhoneCall },
+  { label: 'Faculty Login', href: '/faculty-portal', icon: LogIn },
 ];
 
 export const Navbar: React.FC = () => {

@@ -17,6 +17,7 @@ import { FacultySearchInput } from '@/components/FacultySearchInput';
 import { Publication, Department } from '@/types/database';
 import { triggerPrint } from '@/lib/utils';
 import { STUDENT_PROJECTS } from '@/lib/student-projects';
+import { supabase } from '@/lib/supabase';
 
 export default function PublicationsPage() {
   const [publications, setPublications] = useState<Publication[]>([]);
@@ -26,8 +27,24 @@ export default function PublicationsPage() {
   const [selectedDept, setSelectedDept] = useState('ALL');
 
   useEffect(() => {
-    setPublications(StorageService.getPublications());
+    const local = StorageService.getPublications();
+    setPublications(local);
     setDepartments(StorageService.getDepartments());
+    if (supabase) {
+      const client = supabase;
+      void client.from('faculty_research').select('*').order('created_at', { ascending: false })
+        .then(({ data, error }) => {
+          if (error || !data) return;
+          const uploaded: Publication[] = data.map(row => ({
+            id: row.id, title: row.title, faculty_name: row.faculty_name,
+            department_id: row.department_id, journal_name: row.journal_name,
+            indexing: 'Not specified',
+            document_type: row.document_type === 'research_document' ? 'research_document' : undefined,
+            pdf_url: client.storage.from('faculty-research').getPublicUrl(row.file_path).data.publicUrl
+          }));
+          setPublications([...uploaded, ...local]);
+        });
+    }
   }, []);
 
   const filteredPubs = publications.filter((pub) => {

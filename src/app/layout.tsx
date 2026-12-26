@@ -4,7 +4,6 @@ import { TopBar } from '@/components/layout/TopBar';
 import { Header } from '@/components/layout/Header';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { FloatingSocials } from '@/components/layout/FloatingSocials';
 import { FloatingWhatsApp } from '@/components/layout/FloatingWhatsApp';
 
 export const metadata: Metadata = {
@@ -27,7 +26,6 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
-        <FloatingSocials />
         <FloatingWhatsApp />
       </body>
     </html>

@@ -11,13 +11,7 @@ export const Header: React.FC = () => {
         {/* Left Crest & Institutional Branding */}
         <div className="flex items-center gap-4">
           <Link href="/" className="flex items-center gap-3.5 group">
-            {/* High-fidelity SVG Crest for KSSEM */}
-            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#0B2A5B] to-[#5A0A0F] p-1 shadow-md flex items-center justify-center text-white ring-2 ring-[#F5B800] flex-shrink-0">
-              <div className="text-center font-bold font-cinzel leading-none">
-                <span className="text-[10px] block text-amber-300">KS</span>
-                <span className="text-sm font-extrabold tracking-tighter">SEM</span>
-              </div>
-            </div>
+            <img src="/images/kssem-logo.png" alt="KSSEM logo" className="w-16 h-16 object-contain flex-shrink-0" />
 
             <div>
               <div className="flex items-center gap-2">

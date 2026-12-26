@@ -24,9 +24,7 @@ export const Footer: React.FC = () => {
           {/* Col 1: Institutional Identity */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#0B2A5B] to-[#5A0A0F] p-1 flex items-center justify-center text-white ring-2 ring-[#F5B800]">
-                <span className="font-cinzel text-xs font-bold text-amber-300">KSSEM</span>
-              </div>
+              <img src="/images/kssem-logo.png" alt="KSSEM logo" className="w-12 h-12 object-contain" />
               <div>
                 <div className="text-[10px] uppercase font-bold text-[#F5B800] tracking-widest font-cinzel">
                   R&D CONNECT

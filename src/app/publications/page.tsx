@@ -18,6 +18,7 @@ import { Publication, Department } from '@/types/database';
 import { triggerPrint } from '@/lib/utils';
 import { STUDENT_PROJECTS } from '@/lib/student-projects';
 import { supabase } from '@/lib/supabase';
+import { FacultyResearchPortal } from '@/components/FacultyResearchPortal';
 
 export default function PublicationsPage() {
   const [publications, setPublications] = useState<Publication[]>([]);
@@ -25,6 +26,25 @@ export default function PublicationsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIndexing, setSelectedIndexing] = useState('ALL');
   const [selectedDept, setSelectedDept] = useState('ALL');
+  const [facultySignedIn, setFacultySignedIn] = useState(false);
+  const [showUpload, setShowUpload] = useState(false);
+
+  useEffect(() => {
+    if (!supabase) return;
+    const client = supabase;
+    let mounted = true;
+    async function checkFaculty() {
+      const { data: { user } } = await client.auth.getUser();
+      const profile = user ? await client.from('faculty_uploaders').select('user_id').eq('user_id', user.id).maybeSingle() : null;
+      if (mounted) {
+        setFacultySignedIn(Boolean(profile?.data));
+        if (profile?.data && new URLSearchParams(window.location.search).get('upload') === '1') setShowUpload(true);
+      }
+    }
+    void checkFaculty();
+    const { data: { subscription } } = client.auth.onAuthStateChange(() => { setTimeout(() => void checkFaculty(), 0); });
+    return () => { mounted = false; subscription.unsubscribe(); };
+  }, []);
 
   useEffect(() => {
     const local = StorageService.getPublications();
@@ -85,6 +105,11 @@ export default function PublicationsPage() {
             </p>
           </div>
 
+          <div className="flex flex-wrap gap-2">
+          {facultySignedIn ? <button onClick={() => setShowUpload(!showUpload)}
+            className="rounded-md bg-[#0B2A5B] px-4 py-2 text-xs font-semibold text-white">
+            {showUpload ? 'Close upload form' : 'Upload research'}
+          </button> : <Link href="/faculty-portal" className="rounded-md bg-[#0B2A5B] px-4 py-2 text-xs font-semibold text-white">Faculty login to upload</Link>}
           <button
             onClick={triggerPrint}
             className="inline-flex items-center gap-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-3.5 py-2 rounded-md text-xs font-semibold shadow-2xs transition-colors"
@@ -92,7 +117,9 @@ export default function PublicationsPage() {
             <Printer className="w-4 h-4 text-[#0B2A5B]" />
             <span>Print Publication List</span>
           </button>
+          </div>
         </div>
+        {facultySignedIn && showUpload && <FacultyResearchPortal embedded />}
 
         {/* Filter Controls */}
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row gap-4 items-center justify-between no-print">

@@ -51,6 +51,7 @@ export const Navbar: React.FC = () => {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [deptDropdownOpen, setDeptDropdownOpen] = useState(false);
+  const [allTabsOpen, setAllTabsOpen] = useState(false);
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
@@ -124,6 +125,20 @@ export const Navbar: React.FC = () => {
 
           {/* Quick Universal Search & Mobile Toggle */}
           <div className="flex items-center gap-2">
+            <div className="relative">
+              <button type="button" onClick={() => setAllTabsOpen(!allTabsOpen)} aria-expanded={allTabsOpen}
+                aria-label="All website tabs" className="rounded-full p-2 text-amber-200 hover:bg-white/10">
+                <Menu className="w-5 h-5" />
+              </button>
+              {allTabsOpen && <div className="absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-64 overflow-y-auto rounded-xl border bg-white p-2 text-slate-800 shadow-xl">
+                {NAV_ITEMS.map(item => <div key={item.href}>
+                  <Link href={item.href} onClick={() => setAllTabsOpen(false)} className="block rounded px-3 py-2 text-sm font-semibold hover:bg-slate-100">{item.label}</Link>
+                  {item.dropdown?.slice(0, -1).map(sub => <Link key={sub.href} href={sub.href} onClick={() => setAllTabsOpen(false)}
+                    className="block rounded py-1 pl-6 pr-2 text-xs hover:bg-slate-100">{sub.label}</Link>)}
+                </div>)}
+                <Link href="/search" onClick={() => setAllTabsOpen(false)} className="block px-3 py-2 text-sm">Universal Search</Link>
+              </div>}
+            </div>
             <Link
               href="/search"
               aria-label="Search R&D Portal"
